@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # ==========================================================
+  # Serviço de Banco de Dados PostgreSQL
+  # ==========================================================
+  whaticketdb:
+    image: postgres:15-alpine
+    container_name: whaticketdb
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: whaticketdb
+      POSTGRES_USER: whaticket
+      POSTGRES_DB: whaticket
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432" # Opcional: para acesso externo ao DB
+
+  # ==========================================================
+  # Serviço Redis
+  # ==========================================================
+  whats7-redis:
+    image: redis:alpine
+    container_name: whats7-redis
+    restart: always
+    ports:
+      - "6379:6379" # Opcional: para acesso externo ao Redis
+
+  # ==========================================================
+  # Serviço Backend (Node.js/TypeScript)
+  # ==========================================================
+  whats7-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend-prod
+    container_name: whats7-backend
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      # Variáveis de ambiente do Backend
+      NODE_ENV: production
+      PORT: 8081
+      # Configuração do Banco de Dados (usando o nome do serviço 'whaticketdb')
+      DB_DIALECT: postgres
+      DB_HOST: whaticketdb
+      DB_PORT: 5432
+      DB_USER: whaticket
+      DB_PASS: whaticketdb
+      DB_NAME: whaticket
+      # Configuração do Redis (usando o nome do serviço 'whats7-redis')
+      REDIS_URI: redis://whats7-redis:6379
+      # Outras variáveis de ambiente (ajustar conforme necessário)
+      JWT_SECRET: kZaOTd+YZpjRUyyuQUpigJaEMk4vcW4YOymKPZX0Ts8=
+      JWT_REFRESH_SECRET: dBSXqFg9TaNUEDXVp6fhMTRLBysP+j2DSqf7+raxD3A=
+    depends_on:
+      - whaticketdb
+      - whats7-redis
+    # Comando para rodar as migrações e seeds (executado apenas uma vez)
+    # Este comando é executado após o serviço estar pronto.
+    # O comando principal (CMD) no Dockerfile será executado após este.
+    # Para rodar migrações e seeds, o usuário precisará executar manualmente:
+    # docker-compose exec whats7-backend npx sequelize db:migrate
+    # docker-compose exec whats7-backend npx sequelize db:seed:all
+
+  # ==========================================================
+  # Serviço Frontend (React/Nginx)
+  # ==========================================================
+  whats7-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend-prod
+    container_name: whats7-frontend
+    restart: always
+    ports:
+      - "3001:80" # Mapeia a porta 80 do Nginx para a porta 3001 externa
+    environment:
+      # O Nginx servirá o frontend, mas o React precisa saber onde está o backend
+      # O build do React já deve ter a URL do backend embutida.
+      # Para o build do React, a variável REACT_APP_BACKEND_URL precisa ser passada no momento do build.
+      # Como o build é feito no Dockerfile, vamos assumir que a URL será a do serviço.
+      # Se o frontend precisar de variáveis de ambiente em runtime, a configuração do Nginx precisará ser ajustada.
+      # Por enquanto, vamos manter a URL de backend como a do serviço.
+      REACT_APP_BACKEND_URL: http://whats7-backend:8081
+    depends_on:
+      - whats7-backend
+
+volumes:
+  postgres_data:

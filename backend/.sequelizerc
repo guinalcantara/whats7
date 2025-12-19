@@ -1,8 +1,17 @@
-const { resolve } = require("path");
+// const { resolve } = require("path");
+
+// module.exports = {
+//   "config": resolve(__dirname, "dist", "config", "database.js"),
+//   "modules-path": resolve(__dirname, "dist", "models"),
+//   "migrations-path": resolve(__dirname, "dist", "database", "migrations"),
+//   "seeders-path": resolve(__dirname, "dist", "database", "seeds")
+// };
+
+const path = require("path");
 
 module.exports = {
-  "config": resolve(__dirname, "dist", "config", "database.js"),
-  "modules-path": resolve(__dirname, "dist", "models"),
-  "migrations-path": resolve(__dirname, "dist", "database", "migrations"),
-  "seeders-path": resolve(__dirname, "dist", "database", "seeds")
+  config: path.resolve("config", "config.js"),
+  "models-path": path.resolve("dist", "database", "models"),
+  "migrations-path": path.resolve("dist", "database", "migrations"),
+  "seeders-path": path.resolve("dist", "database", "seeders")
 };
