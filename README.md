@@ -1,5 +1,7 @@
 # whats7
 
+nvm use 16.20.2
+
 docker run --name whaticketdb -e POSTGRES_PASSWORD=whaticketdb -e POSTGRES_USER=whaticket -e POSTGRES_DB=whaticket --restart always -p 5432:5432 -d postgres:latest
 
 "start": "react-scripts start",
@@ -13,12 +15,12 @@ FRONTEND_URL=http://localhost:3000
 PROXY_PORT=443
 PORT=8080
 
-DB_DIALECT=postgres
+DB_DIALECT=whaticketdb
 DB_HOST=localhost
 DB_PORT=5432
-DB_USER=postgres
-DB_PASS=@As13071987
-DB_NAME=aula01
+DB_USER=whaticket
+DB_PASS=whaticketdb
+DB_NAME=whaticket
 
 JWT_SECRET=kZaOTd+YZpjRUyyuQUpigJaEMk4vcW4YOymKPZX0Ts8=
 JWT_REFRESH_SECRET=dBSXqFg9TaNUEDXVp6fhMTRLBysP+j2DSqf7+raxD3A=
